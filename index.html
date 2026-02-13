@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CS Average Calculator</title>
+<style>
+:root{
+  --bg:#0f172a;
+  --accent:#22d3ee;
+  --card:#111c33;
+  --text:#e6f1ff;
+  --muted:#8aa4c7;
+  --success:#22d3ee;
+  --danger:#f87171;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:30px}
+.container{width:1100px;max-width:100%;display:grid;grid-template-columns:2fr 1fr;gap:25px}
+@media(max-width:950px){.container{grid-template-columns:1fr}}
+.panel{background:var(--card);border-radius:18px;padding:25px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+h1{font-size:22px;margin-bottom:20px;color:var(--accent)}
+.subject{margin-bottom:18px;padding:15px;border-radius:14px;background:rgba(255,255,255,0.02)}
+.subject h3{font-size:15px;margin-bottom:10px;font-weight:600}
+.coeff{color:var(--accent);font-weight:700}
+.inputs{display:flex;gap:10px;flex-wrap:wrap}
+input{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--text);width:90px}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 10px rgba(34,211,238,.4)}
+button{padding:12px 18px;border-radius:12px;border:none;background:var(--accent);color:#001018;font-weight:700;cursor:pointer;margin-top:10px;width:100%}
+button:hover{opacity:.9}
+.stat{margin-bottom:20px;padding:18px;border-radius:14px;background:rgba(255,255,255,0.02)}
+.stat h2{font-size:14px;color:var(--muted);margin-bottom:8px}
+.big{font-size:28px;font-weight:800}
+.passed{color:var(--success);font-weight:700}
+.failed{color:var(--danger);font-weight:700}
+.breakdown div{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="panel">
+<h1>Computer Science Semester Calculator</h1>
+<form id="form">
+<div class="subject">
+<h3>Algebra 1 <span class="coeff">(2)</span></h3>
+<div class="inputs">
+<input type="number" min="0" max="20" step="0.01" placeholder="TD" data-s="alg1" data-t="td">
+<input type="number" min="0" max="20" step="0.01" placeholder="Exam" data-s="alg1" data-t="exam">
+</div>
+</div>
+<div class="subject">
+<h3>Analysis 1 <span class="coeff">(4)</span></h3>
+<div class="inputs">
+<input type="number" min="0" max="20" step="0.01" placeholder="TD" data-s="ana1" data-t="td">
+<input type="number" min="0" max="20" step="0.01" placeholder="Exam" data-s="ana1" data-t="exam">
+</div>
+</div>
+<div class="subject">
+<h3>Free Software <span class="coeff">(1)</span></h3>
+<div class="inputs">
+<input type="number" min="0" max="20" step="0.01" placeholder="Exam" data-s="free" data-t="exam">
+</div>
+</div>
+<div class="subject">
+<h3>General Electricity <span class="coeff">(2)</span></h3>
+<div class="inputs">
+<input type="number" min="0" max="20" step="0.01" placeholder="TD" data-s="elec" data-t="td">
+<input type="number" min="0" max="20" step="0.01" placeholder="Exam" data-s="elec" data-t="exam">
+</div>
+</div>
+<div class="subject">
+<h3>Algorithms & Data Structures 1 <span class="coeff">(5)</span></h3>
+<div class="inputs">
+<input type="number" min="0" max="20" step="0.01" placeholder="TD" data-s="algo" data-t="td">
+<input type="number" min="0" max="20" step="0.01" placeholder="TP" data-s="algo" data-t="tp">
+<input type="number" min="0" max="20" step="0.01" placeholder="Exam" data-s="algo" data-t="exam">
+</div>
+</div>
+<div class="subject">
+<h3>Machine Structure <span class="coeff">(3)</span></h3>
+<div class="inputs">
+<input type="number" min="0" max="20" step="0.01" placeholder="TD" data-s="mach" data-t="td">
+<input type="number" min="0" max="20" step="0.01" placeholder="Exam" data-s="mach" data-t="exam">
+</div>
+</div>
+<div class="subject">
+<h3>English <span class="coeff">(1)</span></h3>
+<div class="inputs">
+<input type="number" min="0" max="20" step="0.01" placeholder="Exam" data-s="eng" data-t="exam">
+</div>
+</div>
+<button type="button" onclick="calculate()">Calculate</button>
+</form>
+</div>
+<div class="panel">
+<div class="stat">
+<h2>Weighted Average</h2>
+<div class="big" id="avg">—</div>
+<div id="status"></div>
+</div>
+<div class="stat">
+<h2>Credits</h2>
+<div class="big" id="credits">—</div>
+<div id="creditDetail"></div>
+</div>
+<div class="stat">
+<h2>Breakdown</h2>
+<div class="breakdown" id="breakdown"></div>
+</div>
+</div>
+</div>
+<script>
+const subjects=[
+{key:"alg1",coeff:2,type:"normal"},
+{key:"ana1",coeff:4,type:"normal"},
+{key:"free",coeff:1,type:"exam"},
+{key:"elec",coeff:2,type:"normal"},
+{key:"algo",coeff:5,type:"algo"},
+{key:"mach",coeff:3,type:"normal"},
+{key:"eng",coeff:1,type:"exam"}
+];
+function val(s,t){const el=document.querySelector(`input[data-s='${s}'][data-t='${t}']`);return el&&el.value!==""?parseFloat(el.value):null}
+function calculate(){
+let weighted=0, coeffSum=0;
+let breakdownHTML="";
+let earnedCredits=0;
+subjects.forEach(s=>{
+let final=null;
+if(s.type==="normal"){
+let td=val(s.key,"td"), exam=val(s.key,"exam");
+if(td!=null&&exam!=null) final=td*0.4+exam*0.6;
+}
+if(s.type==="exam"){
+let exam=val(s.key,"exam");
+if(exam!=null) final=exam;
+}
+if(s.type==="algo"){
+let td=val(s.key,"td"), tp=val(s.key,"tp"), exam=val(s.key,"exam");
+if(td!=null&&tp!=null&&exam!=null) final=td*0.2+tp*0.2+exam*0.6;
+}
+if(final!=null){
+weighted+=final*s.coeff;
+coeffSum+=s.coeff;
+if(final>=10) earnedCredits+=s.coeff+1;
+breakdownHTML+=`<div><span>${s.key.toUpperCase()}</span><span>${final.toFixed(2)}</span></div>`;
+}
+});
+if(coeffSum===0)return;
+let avg=(weighted/coeffSum).toFixed(2);
+document.getElementById("avg").textContent=avg+" / 20";
+if(avg>=10){
+document.getElementById("status").innerHTML="<span class='passed'>Semester Passed</span>";
+document.getElementById("credits").textContent="30";
+document.getElementById("creditDetail").textContent="Full semester credit awarded";
+}else{
+document.getElementById("status").innerHTML="<span class='failed'>Semester Not Fully Passed</span>";
+document.getElementById("credits").textContent=earnedCredits;
+document.getElementById("creditDetail").textContent="Credits from validated subjects";
+}
+document.getElementById("breakdown").innerHTML=breakdownHTML;
+}
+</script>
+</body>
+</html>
